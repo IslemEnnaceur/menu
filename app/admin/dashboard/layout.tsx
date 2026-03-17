@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FaChartPie, FaList, FaBoxes, FaSignOutAlt, FaBars } from "react-icons/fa";
+import { FaChartPie, FaList, FaBoxes, FaSignOutAlt, FaBars, FaTimes, FaUser } from "react-icons/fa";
+import { Button } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/client";
 
 export default function DashboardLayout({
   children,
@@ -13,110 +15,132 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [settings, setSettings] = useState<{ restaurant_name: string; logo_url: string }>({
+    restaurant_name: "TikTak",
+    logo_url: "",
+  });
+  const supabase = createClient();
 
   useEffect(() => {
     setIsClient(true);
-    // Simple auth check client-side
-    const cookies = document.cookie;
-    if (!cookies.includes("adminAuth=true")) {
-      router.push("/admin/login");
-    }
-  }, [router]);
+    
+    const checkUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        router.push("/admin/login");
+      }
+    };
+    
+    const fetchSettings = async () => {
+      const { data } = await supabase.from("settings").select("restaurant_name, logo_url").maybeSingle();
+      if (data) {
+        setSettings({
+          restaurant_name: data.restaurant_name || "TikTak",
+          logo_url: data.logo_url || "",
+        });
+      }
+    };
 
-  const handleLogout = () => {
-    document.cookie = "adminAuth=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    checkUser();
+    fetchSettings();
+  }, [router, supabase]);
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     router.push("/admin/login");
   };
 
-  if (!isClient) return null; // Prevent hydration mismatch
+  const navLinks = [
+    { href: "/admin/dashboard", icon: FaChartPie, label: "Statistics" },
+    { href: "/admin/dashboard/categories", icon: FaList, label: "Categories" },
+    { href: "/admin/dashboard/products", icon: FaBoxes, label: "Products" },
+    { href: "/admin/dashboard/profile", icon: FaUser, label: "Profile" },
+  ];
 
   return (
-    <div className="drawer lg:drawer-open flex-1 h-full w-full bg-base-200">
-      <input id="admin-drawer" type="checkbox" className="drawer-toggle" />
-      
-      {/* Page content */}
-      <div className="drawer-content flex flex-col h-full overflow-hidden">
-        {/* Mobile Navbar */}
-        <div className="navbar bg-base-100 shadow-sm lg:hidden">
-          <div className="flex-none">
-            <label htmlFor="admin-drawer" aria-label="open sidebar" className="btn btn-square btn-ghost">
-              <FaBars className="text-xl" />
-            </label>
-          </div>
-          <div className="flex-1">
-            <span className="text-lg font-bold">TikTak Admin</span>
-          </div>
-        </div>
-
-        {/* Main Content Area */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-8">
-          {children}
-        </main>
-      </div>
+    <div className="flex w-full h-full bg-slate-50 relative overflow-hidden">
+      {/* Mobile Sidebar Overlay */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
 
       {/* Sidebar */}
-      <div className="drawer-side z-50">
-        <label htmlFor="admin-drawer" aria-label="close sidebar" className="drawer-overlay"></label>
-        <div className="menu p-4 w-72 min-h-full bg-base-100 text-base-content flex flex-col shadow-xl">
+      <aside className={`fixed top-0 left-0 z-50 h-full w-72 bg-white border-r transition-transform duration-300 ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}>
+        <div className="flex flex-col h-full">
           {/* Sidebar Header */}
-          <div className="flex items-center gap-3 px-4 py-6 mb-4 border-b border-base-200">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-content font-bold text-xl">
-              T
+          <div className="flex items-center justify-between px-6 py-6 border-b">
+            <div className="flex items-center gap-3">
+              {settings.logo_url ? (
+                <img src={settings.logo_url} alt="Logo" className="w-10 h-10 rounded-full border bg-white object-contain p-1" />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-slate-900 flex items-center justify-center text-white font-bold text-xl">
+                  {settings.restaurant_name ? settings.restaurant_name[0].toUpperCase() : "T"}
+                </div>
+              )}
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">{settings.restaurant_name} Admin</h2>
+                <p className="text-xs text-slate-500">Management Panel</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-bold">TikTak Admin</h2>
-              <p className="text-xs text-base-content/60">Management Panel</p>
-            </div>
+            <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setSidebarOpen(false)}>
+              <FaTimes />
+            </Button>
           </div>
 
           {/* Navigation Links */}
-          <ul className="flex-1 space-y-2">
-            <li>
-              <Link
-                href="/admin/dashboard"
-                className={`flex gap-3 px-4 py-3 rounded-lg hover:bg-base-200 transition-colors ${
-                  pathname === "/admin/dashboard" ? "bg-primary text-primary-content hover:bg-primary/90" : ""
-                }`}
-              >
-                <FaChartPie className="text-lg" />
-                <span className="font-medium">Statistics</span>
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/admin/dashboard/categories"
-                className={`flex gap-3 px-4 py-3 rounded-lg hover:bg-base-200 transition-colors ${
-                  pathname === "/admin/dashboard/categories" ? "bg-primary text-primary-content hover:bg-primary/90" : ""
-                }`}
-              >
-                <FaList className="text-lg" />
-                <span className="font-medium">Categories</span>
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/admin/dashboard/products"
-                className={`flex gap-3 px-4 py-3 rounded-lg hover:bg-base-200 transition-colors ${
-                  pathname === "/admin/dashboard/products" ? "bg-primary text-primary-content hover:bg-primary/90" : ""
-                }`}
-              >
-                <FaBoxes className="text-lg" />
-                <span className="font-medium">Products</span>
-              </Link>
-            </li>
-          </ul>
+          <nav className="flex-1 px-4 py-6 space-y-2">
+            {navLinks.map((link) => {
+              const active = pathname === link.href;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-md transition-colors ${
+                    active 
+                      ? "bg-slate-900 text-white font-medium" 
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium"
+                  }`}
+                >
+                  <link.icon className="text-lg" />
+                  <span>{link.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
 
           {/* Sidebar Footer */}
-          <div className="mt-auto border-t border-base-200 pt-4">
-            <button
+          <div className="p-4 border-t">
+            <Button
+              variant="ghost"
+              className="w-full justify-start gap-3 text-red-600 hover:text-red-700 hover:bg-red-50"
               onClick={handleLogout}
-              className="btn btn-ghost w-full justify-start gap-3 hover:bg-error/10 hover:text-error"
             >
               <FaSignOutAlt className="text-lg" />
               <span>Logout</span>
-            </button>
+            </Button>
           </div>
         </div>
+      </aside>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col h-full overflow-hidden w-full lg:pl-72">
+        {/* Mobile Header */}
+        <header className="lg:hidden h-16 bg-white border-b flex items-center px-4 shrink-0">
+          <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(true)}>
+            <FaBars className="text-xl" />
+          </Button>
+          <span className="ml-4 font-bold text-lg">{settings.restaurant_name} Admin</span>
+        </header>
+
+        {/* Page Content */}
+        <main className="flex-1 overflow-y-auto p-4 md:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Geist } from "next/font/google";
+import { Quicksand, Geist } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { Toaster } from "@/components/ui/sonner";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const quicksand = Quicksand({
+  variable: "--font-quicksand",
   subsets: ["latin"],
 });
 
@@ -22,10 +23,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="bumblebee" className={cn("font-sans", geist.variable)}>
+    <html lang="en" data-theme="cozy" className={cn("font-sans", geist.variable, quicksand.variable)}>
       <body
-        className={`${spaceGrotesk.variable} bg-base-200 h-[100dvh] flex flex-col overflow-hidden font-sans`}
+        className={`${quicksand.variable} antialiased h-screen flex flex-col overflow-hidden font-sans bg-base-100`}
       >
+        <Toaster position="top-center" richColors />
         {children}
         <Script
           type="module"

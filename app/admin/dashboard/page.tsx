@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { menuItems, categories } from "@/app/data";
+import { createClient } from "@/lib/supabase/client";
 import { FaList, FaBoxes, FaCheckCircle, FaExclamationCircle } from "react-icons/fa";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 export default function DashboardHome() {
   const [stats, setStats] = useState({
@@ -11,113 +12,124 @@ export default function DashboardHome() {
     activeProducts: 0,
     inactiveProducts: 0,
   });
+  const [loading, setLoading] = useState(true);
+
+  const supabase = createClient();
 
   useEffect(() => {
-    // Generate stats from local data.ts
-    const totalCats = categories.length;
-    let totalProds = 0;
-    let activeProds = 0;
-    let inactiveProds = 0;
+    async function fetchStats() {
+      setLoading(true);
+      const [cats, prods] = await Promise.all([
+        supabase.from("categories").select("*", { count: "exact", head: true }),
+        supabase.from("menu_items").select("*")
+      ]);
 
-    menuItems.forEach((item) => {
-      totalProds++;
-      if (item.is_active) {
-        activeProds++;
-      } else {
-        inactiveProds++;
-      }
-    });
+      const totalCats = cats.count || 0;
+      const allProds = prods.data || [];
+      const active = allProds.filter(p => p.is_active).length;
 
-    setStats({
-      totalCategories: totalCats,
-      totalProducts: totalProds,
-      activeProducts: activeProds,
-      inactiveProducts: inactiveProds,
-    });
-  }, []);
+      setStats({
+        totalCategories: totalCats,
+        totalProducts: allProds.length,
+        activeProducts: active,
+        inactiveProducts: allProds.length - active,
+      });
+      setLoading(false);
+    }
+
+    fetchStats();
+  }, [supabase]);
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-base-content">Dashboard Overview</h1>
-        <div className="text-sm breadcrumbs">
-          <ul>
-            <li><a>Admin</a></li>
-            <li>Dashboard</li>
-          </ul>
-        </div>
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Dashboard Overview</h1>
+        <p className="text-slate-500 mt-1">Manage your TikTak menu inventory.</p>
       </div>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="stat bg-base-100 shadow rounded-box">
-          <div className="stat-figure text-primary">
-            <FaList className="text-3xl" />
-          </div>
-          <div className="stat-title">Total Categories</div>
-          <div className="stat-value text-primary">{stats.totalCategories}</div>
-          <div className="stat-desc">From data.ts source</div>
-        </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-slate-500">Total Categories</CardTitle>
+            <FaList className="text-slate-400 w-4 h-4" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{loading ? "..." : stats.totalCategories}</div>
+            <p className="text-xs text-slate-400 mt-1">Live from Supabase</p>
+          </CardContent>
+        </Card>
 
-        <div className="stat bg-base-100 shadow rounded-box">
-          <div className="stat-figure text-secondary">
-            <FaBoxes className="text-3xl" />
-          </div>
-          <div className="stat-title">Total Products</div>
-          <div className="stat-value text-secondary">{stats.totalProducts}</div>
-          <div className="stat-desc">Menu items overall</div>
-        </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-slate-500">Total Products</CardTitle>
+            <FaBoxes className="text-slate-400 w-4 h-4" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{loading ? "..." : stats.totalProducts}</div>
+            <p className="text-xs text-slate-400 mt-1">Menu items overall</p>
+          </CardContent>
+        </Card>
 
-        <div className="stat bg-base-100 shadow rounded-box">
-          <div className="stat-figure text-success">
-            <FaCheckCircle className="text-3xl" />
-          </div>
-          <div className="stat-title">Active Products</div>
-          <div className="stat-value text-success">{stats.activeProducts}</div>
-          <div className="stat-desc">Currently visible on menu</div>
-        </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-slate-500">Active Products</CardTitle>
+            <FaCheckCircle className="text-green-500 w-4 h-4" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{loading ? "..." : stats.activeProducts}</div>
+            <p className="text-xs text-slate-400 mt-1">Currently visible on menu</p>
+          </CardContent>
+        </Card>
 
-        <div className="stat bg-base-100 shadow rounded-box">
-          <div className="stat-figure text-error">
-            <FaExclamationCircle className="text-3xl" />
-          </div>
-          <div className="stat-title">Inactive Products</div>
-          <div className="stat-value text-error">{stats.inactiveProducts}</div>
-          <div className="stat-desc">Hidden from frontend</div>
-        </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-slate-500">Inactive Products</CardTitle>
+            <FaExclamationCircle className="text-red-500 w-4 h-4" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{loading ? "..." : stats.inactiveProducts}</div>
+            <p className="text-xs text-slate-400 mt-1">Hidden from frontend</p>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Recent Activity / Info */}
-      <div className="card bg-base-100 shadow-xl mt-8">
-        <div className="card-body">
-          <h2 className="card-title text-xl mb-4">System Information</h2>
-          <div className="overflow-x-auto">
-            <table className="table w-full">
-              <tbody>
-                <tr>
-                  <td className="font-semibold w-1/4">Environment</td>
-                  <td><div className="badge badge-primary">Development</div></td>
-                </tr>
-                <tr>
-                  <td className="font-semibold">Data Source</td>
-                  <td><code>app/data.ts</code> (Static JSON Export)</td>
-                </tr>
-                <tr>
-                  <td className="font-semibold">Frontend Framework</td>
-                  <td>Next.js 14 / React 18</td>
-                </tr>
-                <tr>
-                  <td className="font-semibold">CSS Utility</td>
-                  <td>Tailwind CSS + DaisyUI</td>
-                </tr>
-              </tbody>
-            </table>
+      <Card className="mt-8">
+        <CardHeader>
+          <CardTitle>System Information</CardTitle>
+          <CardDescription>Details about the current environment configuration.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pb-4">
+              <div>
+                <dt className="text-sm font-medium text-slate-500">Environment</dt>
+                <dd className="mt-1 text-sm font-semibold bg-green-900 text-white w-max px-2 py-0.5 rounded-full">Supabase Live</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-slate-500">Data Source</dt>
+                <dd className="mt-1 text-sm font-mono bg-slate-100 w-max px-2 py-0.5 rounded">PostgreSQL (Supabase)</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-slate-500">Frontend</dt>
+                <dd className="mt-1 text-sm">Next.js 14+ / React 18 / Turbopack</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-slate-500">Design System</dt>
+                <dd className="mt-1 text-sm">Shadcn UI (Tailwind v4)</dd>
+              </div>
+            </div>
+            
+            <div className="rounded-lg bg-blue-50 border border-blue-200 p-4 relative">
+              <h3 className="text-sm font-medium text-blue-800">Persistence Enabled</h3>
+              <div className="mt-2 text-sm text-blue-700">
+                <p>All changes made in the Categories and Products sections are now persisted directly to your Supabase PostgreSQL database. Authentication and RLS policies ensure secure access management.</p>
+              </div>
+            </div>
           </div>
-          <div className="mt-4 p-4 bg-warning/10 text-warning-content rounded-lg border border-warning/20">
-            <strong>Note:</strong> Currently, the admin dashboard manipulates mock state data sourced from <code>data.ts</code>. Any changes made (Add/Edit/Delete) will persist only in standard React state during this session and will reset on page reload. Real persistence requires an integrated database backend!
-          </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

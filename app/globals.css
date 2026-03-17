@@ -493,46 +493,6 @@
         --radius-box: 1rem;
         --size-selector: .25rem;
         --size-field: .25rem;
-        --border: 2px;
-        --depth: 1;
-        --noise: 0
-    }
-
-    :root:has(input.theme-controller[value=bumblebee]:checked),[data-theme=bumblebee] {
-        color-scheme:light;
-        --color-base-100: oklch(100% 0 0);
-        --color-base-200: oklch(97% 0 0);
-        --color-base-300: oklch(92% 0 0);
-        --color-base-content: oklch(20% 0 0);
-        --color-primary: oklch(85% .199 91.936);
-        --color-primary-content: oklch(42% .095 57.708);
-        --color-secondary: oklch(75% .183 55.934);
-        --color-secondary-content: oklch(40% .123 38.172);
-        --color-accent: oklch(0% 0 0);
-        --color-accent-content: oklch(100% 0 0);
-        --color-neutral: oklch(37% .01 67.558);
-        --color-neutral-content: oklch(92% .003 48.717);
-        --color-info: oklch(74% .16 232.661);
-        --color-info-content: oklch(39% .09 240.876);
-        --color-success: oklch(76% .177 163.223);
-        --color-success-content: oklch(37% .077 168.94);
-        --color-warning: oklch(82% .189 84.429);
-        --color-warning-content: oklch(41% .112 45.904);
-        --color-error: oklch(70% .191 22.216);
-        --color-error-content: oklch(39% .141 25.723);
-        --radius-selector: 1rem;
-        --radius-field: .5rem;
-        --radius-box: 1rem;
-        --size-selector: .25rem;
-        --size-field: .25rem;
-        --border: 1px;
-        --depth: 1;
-        --noise: 0
-    }
-
-    :root:has(input.theme-controller[value=corporate]:checked),[data-theme=corporate] {
-        color-scheme:light;
-        --color-base-100: oklch(100% 0 0);
         --color-base-200: oklch(93% 0 0);
         --color-base-300: oklch(86% 0 0);
         --color-base-content: oklch(22.389% .031 278.072);
@@ -557,83 +517,6 @@
         --radius-box: .25rem;
         --size-selector: .25rem;
         --size-field: .25rem;
-        --border: 1px;
-        --depth: 0;
-        --noise: 0
-    }
-
-    :root:has(input.theme-controller[value=dark]:checked),[data-theme=dark] {
-        color-scheme:dark;
-        --color-base-100: oklch(25.33% .016 252.42);
-        --color-base-200: oklch(23.26% .014 253.1);
-        --color-base-300: oklch(21.15% .012 254.09);
-        --color-base-content: oklch(97.807% .029 256.847);
-        --color-primary: oklch(58% .233 277.117);
-        --color-primary-content: oklch(96% .018 272.314);
-        --color-secondary: oklch(65% .241 354.308);
-        --color-secondary-content: oklch(94% .028 342.258);
-        --color-accent: oklch(77% .152 181.912);
-        --color-accent-content: oklch(38% .063 188.416);
-        --color-neutral: oklch(14% .005 285.823);
-        --color-neutral-content: oklch(92% .004 286.32);
-        --color-info: oklch(74% .16 232.661);
-        --color-info-content: oklch(29% .066 243.157);
-        --color-success: oklch(76% .177 163.223);
-        --color-success-content: oklch(37% .077 168.94);
-        --color-warning: oklch(82% .189 84.429);
-        --color-warning-content: oklch(41% .112 45.904);
-        --color-error: oklch(71% .194 13.428);
-        --color-error-content: oklch(27% .105 12.094);
-        --radius-selector: .5rem;
-        --radius-field: .25rem;
-        --radius-box: .5rem;
-        --size-selector: .25rem;
-        --size-field: .25rem;
-        --border: 1px;
-        --depth: 1;
-        --noise: 0
-    }
-
-    :root:has(input.theme-controller[value=business]:checked),[data-theme=business] {
-        color-scheme:dark;
-        --color-base-100: oklch(24.353% 0 0);
-        --color-base-200: oklch(22.648% 0 0);
-        --color-base-300: oklch(20.944% 0 0);
-        --color-base-content: oklch(84.87% 0 0);
-        --color-primary: oklch(41.703% .099 251.473);
-        --color-primary-content: oklch(88.34% .019 251.473);
-        --color-secondary: oklch(64.092% .027 229.389);
-        --color-secondary-content: oklch(12.818% .005 229.389);
-        --color-accent: oklch(67.271% .167 35.791);
-        --color-accent-content: oklch(13.454% .033 35.791);
-        --color-neutral: oklch(27.441% .013 253.041);
-        --color-neutral-content: oklch(85.488% .002 253.041);
-        --color-info: oklch(62.616% .143 240.033);
-        --color-info-content: oklch(12.523% .028 240.033);
-        --color-success: oklch(70.226% .094 156.596);
-        --color-success-content: oklch(14.045% .018 156.596);
-        --color-warning: oklch(77.482% .115 81.519);
-        --color-warning-content: oklch(15.496% .023 81.519);
-        --color-error: oklch(51.61% .146 29.674);
-        --color-error-content: oklch(90.322% .029 29.674);
-        --radius-selector: 0rem;
-        --radius-field: .25rem;
-        --radius-box: .25rem;
-        --size-selector: .25rem;
-        --size-field: .25rem;
-        --border: 1px;
-        --depth: 0;
-        --noise: 0
-    }
-
-    @property --radialprogress {
-        syntax: "<percentage>";
-        inherits: true;
-        initial-value: 0%;
-    }
-
-    :root {
-        scrollbar-color: currentColor #0000
     }
 
     @supports (color: color-mix(in lab, red, red)) {
@@ -7313,4 +7196,57 @@
     --radius-2xl:calc(var(--radius) * 1.8);
     --radius-3xl:calc(var(--radius) * 2.2);
     --radius-4xl:calc(var(--radius) * 2.6);
+}
+
+/* --- Cozy Café Theme Customizations --- */
+[data-theme=cozy] {
+    --color-base-100: #FFF6E9; /* Cream */
+    --color-base-200: #F2E6D8; /* Soft Beige */
+    --color-base-300: #EADBC8; /* Slightly darker beige */
+    --color-base-content: #3B2A21; /* Dark Espresso */
+    --color-primary: #6B4F3B; /* Coffee Brown */
+    --color-primary-content: #FFF6E9;
+    --color-secondary: #C89B6D; /* Caramel */
+    --color-secondary-content: #3B2A21;
+    --color-accent: #E8135C; /* Maintain the user's favorite pink as an accent for buttons/special items */
+    --color-accent-content: #FFF6E9;
+    --color-neutral: #3B2A21;
+    --color-neutral-content: #FFF6E9;
+    --radius-selector: 1.5rem;
+    --radius-field: 1rem;
+    --radius-box: 1.5rem;
+    
+    /* Custom spacing and shadows */
+    --shadow-cozy: 0 10px 40px -10px rgba(107, 79, 59, 0.2);
+    --shadow-cozy-sm: 0 4px 15px -5px rgba(107, 79, 59, 0.1);
+}
+
+@layer base {
+  [data-theme=cozy] body {
+    background-color: var(--color-base-100);
+    color: var(--color-base-content);
+    transition: background-color 0.5s ease;
+  }
+}
+
+@layer utilities {
+  .card-cozy {
+    background-color: white;
+    border-radius: var(--radius-box);
+    box-shadow: var(--shadow-cozy-sm);
+    border: 1px solid rgba(107, 79, 59, 0.05);
+    transition: all 0.3s ease;
+  }
+  
+  .card-cozy:hover {
+    box-shadow: var(--shadow-cozy);
+    transform: translateY(-2px);
+  }
+  
+  .btn-cozy {
+    border-radius: 9999px;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    transition: all 0.2s ease;
+  }
 }

@@ -2,74 +2,97 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function AdminLogin() {
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const supabase = createClient();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate authentication
-    if (username === "admin" && password === "admin123") {
-      // In a real app, you'd set a session or cookie
-      document.cookie = "adminAuth=true; path=/";
-      router.push("/admin/dashboard");
-    } else {
-      setError("Invalid username or password");
+    setError("");
+    setLoading(true);
+
+    try {
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (authError) {
+        setError(authError.message);
+      } else if (data.user) {
+        router.push("/admin/dashboard");
+      }
+    } catch (err) {
+      setError("An unexpected error occurred. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="flex h-screen items-center justify-center bg-base-200">
-      <div className="card w-96 bg-base-100 shadow-xl">
-        <div className="card-body">
-          <h2 className="card-title justify-center text-2xl font-bold mb-6">Admin Login</h2>
-          
-          {error && (
-            <div className="alert alert-error mb-4 rounded-lg py-2">
-              <span>{error}</span>
-            </div>
-          )}
-
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
+      <Card className="w-full max-w-md shadow-lg border-slate-200">
+        <CardHeader className="space-y-1 text-center">
+          <CardTitle className="text-2xl font-bold tracking-tight">Admin Login</CardTitle>
+          <CardDescription>
+            Enter your credentials to access the dashboard
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-medium">Username</span>
-              </label>
-              <input
-                type="text"
-                placeholder="admin"
-                className="input input-bordered w-full"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+            {error && (
+              <div className="bg-destructive/15 text-destructive text-sm p-3 rounded-md font-medium">
+                {error}
+              </div>
+            )}
+            
+            <div className="space-y-2">
+              <Label htmlFor="email text-slate-700">Email Address</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="admin@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 required
+                className="bg-white"
               />
             </div>
 
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text font-medium">Password</span>
-              </label>
-              <input
+            <div className="space-y-2">
+              <Label htmlFor="password text-slate-700">Password</Label>
+              <Input
+                id="password"
                 type="password"
                 placeholder="••••••••"
-                className="input input-bordered w-full"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                className="bg-white"
               />
             </div>
 
-            <div className="form-control mt-6">
-              <button type="submit" className="btn btn-primary w-full text-white font-bold">
-                Login
-              </button>
-            </div>
+            <Button type="submit" className="w-full font-semibold" disabled={loading}>
+              {loading ? "Logging in..." : "Login"}
+            </Button>
           </form>
-        </div>
-      </div>
+        </CardContent>
+        <CardFooter className="flex flex-col text-center">
+          <p className="text-xs text-slate-500">
+            Secure access managed by Supabase Auth
+          </p>
+        </CardFooter>
+      </Card>
     </div>
   );
 }
