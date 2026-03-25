@@ -20,7 +20,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ categories, loadCate
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 1.05 }}
-      className="grid grid-cols-2 gap-4"
+      className="grid grid-cols-2 gap-4 py-2"
     >
       {categories.map((cat, idx) => (
         <motion.div

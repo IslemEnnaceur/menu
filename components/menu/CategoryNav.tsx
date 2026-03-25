@@ -2,7 +2,7 @@
 
 import React from "react";
 import { cn } from "@/lib/utils";
-
+import { Menu } from "lucide-react";
 interface Category {
   id: number;
   name: string;
@@ -35,7 +35,7 @@ export const CategoryNav: React.FC<CategoryNavProps> = ({
               : "bg-base-200 text-base-content hover:bg-base-300"
           )}
         >
-          Menu
+          <Menu>Menu </Menu>
         </button>
         {categories.map((cat) => (
           <button
